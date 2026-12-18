@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPQC Sampling Inspection</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; padding: 16px; max-width: 540px; margin: auto; color: #0f172a; }
+    .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 18px 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .row { display: flex; gap: 12px; }
+    .col { flex: 1; }
+    label { display: block; font-weight: 600; margin-top: 14px; font-size: 13px; color: #334155; }
+    input, select { width: 100%; padding: 11px; margin-top: 5px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: #fff; }
+    input[readonly] { background: #f8fafc; font-weight: 700; color: #475569; }
+    .status-pass { border-color: #22c55e; background: #f0fdf4; color: #15803d; font-weight: 600; }
+    .status-fail { border-color: #ef4444; background: #fef2f2; color: #b91c1c; font-weight: 600; }
+    #defectGroup { display: none; background: #fef2f2; padding: 12px; border-radius: 8px; border: 1px solid #fecaca; margin-top: 14px; }
+    #defectGroup label { margin-top: 0; color: #991b1b; }
+    button { width: 100%; padding: 15px; margin-top: 22px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button:disabled { background: #94a3b8; }
+    #msg { margin-top: 14px; font-weight: 600; text-align: center; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>IPQC Line Inspection</h2>
+    <form id="ipqcForm">
+      <div class="row">
+        <div class="col">
+          <label>Inspector</label>
+          <input type="text" id="inspector" required placeholder="e.g., QC">
+        </div>
+        <div class="col">
+          <label>Line / Machine</label>
+          <select id="line_machine" required>
+            <option value="2.1">2.1</option>
+            <option value="2.2">2.2</option>
+            <option value="2.3">2.3</option>
+            <option value="4.1">4.1</option>
+            <option value="4.2">4.2</option>
+            <option value="4.3">4.3</option>   
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col" style="flex: 2;">
+          <label>Product</label>
+          <select id="product" required>
+            <option value="Axe Brand Uni">Axe Brand Universal Oil</option>
+            <option value="Axe Brand Medicated Oil">Axe Brand Medicated Oil</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="col" style="flex: 1;">
+          <label>Pack Size</label>
+          <select id="pack_size" required>
+            <option value="3ml">3ml</option>
+            <option value="5ml">5ml</option>
+            <option value="10ml">10ml</option>
+            <option value="14ml">14ml</option>
+            <option value="28ml">28ml</option>
+            <option value="56ml">56ml</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Inspection Type</label>
+          <select id="inspection_type" required>
+            <option value="Morning">Morning</option>
+            <option value="Line Clearance">Line Clearance</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Resample">Resample</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Batch No.</label>
+          <input type="text" id="batch_no" placeholder="AXXX26">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Sample Size</label>
+          <input type="number" id="sample_size" value="16" min="1" required>
+        </div>
+        <div class="col">
+          <label>Accepted Pcs</label>
+          <input type="number" id="accepted_pcs" value="16" min="0" required>
+        </div>
+        <div class="col">
+          <label>Rejected Pcs</label>
+          <input type="number" id="rejected_pcs" value="0" readonly>
+        </div>
+      </div>
+
+      <!-- Conditional Defect Category (Only visible when Rejected Pcs > 0) -->
+      <div id="defectGroup">
+        <label>Defect Category</label>
+        <select id="defect_category">
+          <option value="">-- Select Defect Type --</option>
+          <option value="Cap / Seal Issue">Cap / Seal Issue (loose, crooked, leaking)</option>
+          <option value="Label / Print Defect">Label / Print Defect (peeling, misaligned, smudged)</option>
+          <option value="Fill Volume">Fill Volume (underfill / overfill)</option>
+          <option value="Bottle / Carton Damage">Bottle / Carton Damage</option>
+          <option value="Foreign Matter">Foreign Matter / Contamination</option>
+          <option value="Other">Other (specify in remarks)</option>
+        </select>
+      </div>
+
+      <label>Status & Remarks</label>
+      <input type="text" id="status_and_remarks" class="status-pass" value="Pass" required>
+
+      <button type="submit" id="submitBtn">Submit Inspection</button>
+      <div id="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeT0SilwEh0rPURqbd-mqOpsEcZQOlt8dN7o1Xk4msjKf0_6Kv9igHxxR_CRH-iCrP/exec";
+
+    const sampleInput = document.getElementById("sample_size");
+    const acceptedInput = document.getElementById("accepted_pcs");
+    const rejectedInput = document.getElementById("rejected_pcs");
+    const statusInput = document.getElementById("status_and_remarks");
+    const defectGroup = document.getElementById("defectGroup");
+    const defectSelect = document.getElementById("defect_category");
+
+    function updateCounts() {
+      const sample = parseInt(sampleInput.value) || 0;
+      let accepted = parseInt(acceptedInput.value) || 0;
+
+      if (accepted > sample) {
+        accepted = sample;
+        acceptedInput.value = sample;
+      }
+
+      const rejected = Math.max(0, sample - accepted);
+      rejectedInput.value = rejected;
+
+      if (rejected === 0) {
+        statusInput.value = "Pass";
+        statusInput.className = "status-pass";
+        defectGroup.style.display = "none";
+        defectSelect.required = false;
+        defectSelect.value = "";
+      } else {
+        statusInput.value = "Fail, Resample needed.";
+        statusInput.className = "status-fail";
+        defectGroup.style.display = "block";
+        defectSelect.required = true;
+      }
+    }
+
+    sampleInput.addEventListener("input", updateCounts);
+    acceptedInput.addEventListener("input", updateCounts);
+
+    // Restore saved inspector, line, and pack size on device
+    window.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem("ipqc_inspector")) {
+        document.getElementById("inspector").value = localStorage.getItem("ipqc_inspector");
+      }
+      if (localStorage.getItem("ipqc_line")) {
+        document.getElementById("line_machine").value = localStorage.getItem("ipqc_line");
+      }
+      if (localStorage.getItem("ipqc_pack_size")) {
+        document.getElementById("pack_size").value = localStorage.getItem("ipqc_pack_size");
+      }
+    });
+
+    document.getElementById("ipqcForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const msg = document.getElementById("msg");
+      
+      const inspectorVal = document.getElementById("inspector").value.trim();
+      const lineVal = document.getElementById("line_machine").value;
+      const packVal = document.getElementById("pack_size").value;
+      const rejectedVal = parseInt(rejectedInput.value);
+
+      // Remember inspector, line, and pack size for faster next entry
+      localStorage.setItem("ipqc_inspector", inspectorVal);
+      localStorage.setItem("ipqc_line", lineVal);
+      localStorage.setItem("ipqc_pack_size", packVal);
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const payload = {
+        inspector: inspectorVal,
+        line_machine: lineVal,
+        product: document.getElementById("product").value,
+        pack_size: packVal,
+        batch_no: document.getElementById("batch_no").value.trim(),
+        inspection_type: document.getElementById("inspection_type").value,
+        sample_size: parseInt(sampleInput.value),
+        accepted_pcs: parseInt(acceptedInput.value),
+        rejected_pcs: rejectedVal,
+        defect_category: rejectedVal > 0 ? defectSelect.value : "None",
+        status_and_remarks: statusInput.value.trim()
+      };
+
+      fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        msg.style.color = "#15803d";
+        msg.textContent = "✓ Logged: Line " + lineVal + " (" + packVal + " - " + payload.status_and_remarks + ")";
+        
+        // Reset counts back to default 16/16 Pass while keeping Inspector/Line/Product/Pack Size
+        sampleInput.value = 16;
+        acceptedInput.value = 16;
+        document.getElementById("batch_no").value = "";
+        updateCounts();
+      })
+      .catch(() => {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Network error. Please try again.";
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.textContent = "Submit Inspection";
+      });
+    });
+  </script>
+</body>
+</html>
