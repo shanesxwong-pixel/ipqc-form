@@ -3,230 +3,325 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IPQC Sampling Inspection</title>
+  <title>IPQC Coordinated Check (v7.0)</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; padding: 16px; max-width: 540px; margin: auto; color: #0f172a; }
-    .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-    h2 { margin: 0 0 18px 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
-    .row { display: flex; gap: 12px; }
-    .col { flex: 1; }
-    label { display: block; font-weight: 600; margin-top: 14px; font-size: 13px; color: #334155; }
-    input, select { width: 100%; padding: 11px; margin-top: 5px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: #fff; }
-    input[readonly] { background: #f8fafc; font-weight: 700; color: #475569; }
-    .status-pass { border-color: #22c55e; background: #f0fdf4; color: #15803d; font-weight: 600; }
-    .status-fail { border-color: #ef4444; background: #fef2f2; color: #b91c1c; font-weight: 600; }
-    #defectGroup { display: none; background: #fef2f2; padding: 12px; border-radius: 8px; border: 1px solid #fecaca; margin-top: 14px; }
-    #defectGroup label { margin-top: 0; color: #991b1b; }
-    button { width: 100%; padding: 15px; margin-top: 22px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    body { font-family: Arial, sans-serif; max-width: 560px; margin: 16px auto; padding: 14px; color: #1e293b; }
+    .toggle-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .toggle-btn { flex: 1; padding: 11px; font-weight: bold; border: 2px solid #1d4ed8; background: #fff; color: 
+#1d4ed8; cursor: pointer; border-radius: 4px; }
+    .toggle-btn.active { background: #1d4ed8; color: #fff; }
+    label { font-weight: bold; font-size: 0.88rem; display: block; margin-top: 8px; }
+    input, select, button[type="submit"] { width: 100%; padding: 9px; margin: 4px 0 10px; box-sizing: border-box; 
+border: 1px solid #cbd5e1; border-radius: 4px; }
+    input.oos-input { border: 2px solid #dc2626; background-color: #fef2f2; }
+    input.pass-input { border: 1.5px solid #16a34a; background-color: #f0fdf4; }
+    .country-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 10px; background: 
+#f8fafc; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .country-grid label { font-weight: normal; margin: 2px 0; cursor: pointer; display: flex; align-items: center; }
+    .country-grid input { width: auto; margin: 0 6px 0 0; }
+    .chk-group label { font-weight: normal; margin: 5px 0; cursor: pointer; }
+    .chk-group input { width: auto; margin-right: 8px; }
+    button[type="submit"] { background: #0f172a; color: #fff; font-weight: bold; border: none; cursor: pointer; 
+margin-top: 10px; padding: 12px; }
     button:disabled { background: #94a3b8; }
-    #msg { margin-top: 14px; font-weight: 600; text-align: center; font-size: 15px; }
+    .info-pill { background: #f1f5f9; padding: 9px; border-left: 4px solid #1d4ed8; margin-bottom: 10px; font-size: 
+0.85rem; }
+    .warn-pill { background: #fef3c7; padding: 9px; border-left: 4px solid #d97706; margin-bottom: 10px; font-size: 
+0.85rem; color: #92400e; display: none; }
+    .multi-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; 
+margin-bottom: 8px; }
+    #status-banner { display: none; padding: 13px; margin-top: 12px; font-weight: bold; border-radius: 4px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>IPQC Line Inspection</h2>
-    <form id="ipqcForm">
-      <div class="row">
-        <div class="col">
-          <label>Inspector</label>
-          <input type="text" id="inspector" required placeholder="e.g., QC">
-        </div>
-        <div class="col">
-          <label>Line / Machine</label>
-          <select id="line_machine" required>
-            <option value="2.1">2.1</option>
-            <option value="2.2">2.2</option>
-            <option value="2.3">2.3</option>
-            <option value="4.1">4.1</option>
-            <option value="4.2">4.2</option>
-            <option value="4.3">4.3</option>   
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col" style="flex: 2;">
-          <label>Product</label>
-          <select id="product" required>
-            <option value="Axe Brand Uni">Axe Brand Universal Oil</option>
-            <option value="Axe Brand Medicated Oil">Axe Brand Medicated Oil</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div class="col" style="flex: 1;">
-          <label>Pack Size</label>
-          <select id="pack_size" required>
-            <option value="3ml">3ml</option>
-            <option value="5ml">5ml</option>
-            <option value="10ml">10ml</option>
-            <option value="14ml">14ml</option>
-            <option value="28ml">28ml</option>
-            <option value="56ml">56ml</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col">
-          <label>Inspection Type</label>
-          <select id="inspection_type" required>
-            <option value="Morning">Morning</option>
-            <option value="Line Clearance">Line Clearance</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Resample">Resample</option>
-          </select>
-        </div>
-        <div class="col">
-          <label>Batch No.</label>
-          <input type="text" id="batch_no" placeholder="AXXX26">
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col">
-          <label>Sample Size</label>
-          <input type="number" id="sample_size" value="16" min="1" required>
-        </div>
-        <div class="col">
-          <label>Accepted Pcs</label>
-          <input type="number" id="accepted_pcs" value="16" min="0" required>
-        </div>
-        <div class="col">
-          <label>Rejected Pcs</label>
-          <input type="number" id="rejected_pcs" value="0" readonly>
-        </div>
-      </div>
-
-      <!-- Conditional Defect Category (Only visible when Rejected Pcs > 0) -->
-      <div id="defectGroup">
-        <label>Defect Category</label>
-        <select id="defect_category">
-          <option value="">-- Select Defect Type --</option>
-          <option value="Cap / Seal Issue">Cap / Seal Issue (loose, crooked, leaking)</option>
-          <option value="Label / Print Defect">Label / Print Defect (peeling, misaligned, smudged)</option>
-          <option value="Fill Volume">Fill Volume (underfill / overfill)</option>
-          <option value="Bottle / Carton Damage">Bottle / Carton Damage</option>
-          <option value="Foreign Matter">Foreign Matter / Contamination</option>
-          <option value="Other">Other (specify in remarks)</option>
-        </select>
-      </div>
-
-      <label>Status & Remarks</label>
-      <input type="text" id="status_and_remarks" class="status-pass" value="Pass" required>
-
-      <button type="submit" id="submitBtn">Submit Inspection</button>
-      <div id="msg"></div>
-    </form>
+  <h2>IPQC Line Inspection Portal</h2>
+  <div class="info-pill" id="shift-display">Detecting active shift window...</div>
+  <div class="toggle-bar">
+    <button type="button" class="toggle-btn active" id="btn-filling" onclick="setMode('FILLING')">1. Filling QC 
+Check</button>
+    <button type="button" class="toggle-btn" id="btn-packaging" onclick="setMode('PACKAGING')">2. Packaging QC 
+Check</button>
   </div>
-
+  <form id="ipqc-form">
+    <input type="hidden" name="check_mode" id="check_mode" value="FILLING">
+    <label>Check Classification:</label>
+    <select name="check_type" id="check_type">
+      <option value="Routine">Routine Check (Morning / Afternoon / OT)</option>
+      <option value="Resample / Investigation">Resample / Extra Investigation</option>
+    </select>
+    <label>Batch Number:</label>
+    <input type="text" name="batch_no" id="batch_no" placeholder="e.g. B260412" required>
+    <div id="batch-sync-note" class="info-pill" style="display:none;"></div>
+    <label>QC Inspector Badge ID:</label>
+    <input type="text" name="inspector_id" placeholder="Enter your QC ID" required>
+    <label>Pack Size (QA Specs):</label>
+    <select name="sku" id="sku-select" required>
+      <option value="">Loading Pack Sizes...</option>
+    </select>
+    <!-- MULTI-COUNTRY PACK SELECTOR (1, 2, OR 3+ PACKS) -->
+    <label>Select ALL Country Packs Planned for This Batch (1, 2, or 3+):</label>
+    <div class="country-grid" id="planned-packs-grid">
+      <label><input type="checkbox" class="pack-chk" value="SG"> SG</label>
+      <label><input type="checkbox" class="pack-chk" value="MY"> MY</label>
+      <label><input type="checkbox" class="pack-chk" value="BRU"> BRU</label>
+      <label><input type="checkbox" class="pack-chk" value="HK"> HK</label>
+      <label><input type="checkbox" class="pack-chk" value="MC"> MC</label>
+      <label><input type="checkbox" class="pack-chk" value="IDA"> IDA</label>
+      <label><input type="checkbox" class="pack-chk" value="IDA2"> IDA2</label>
+      <label><input type="checkbox" class="pack-chk" value="ME"> ME</label>
+      <label><input type="checkbox" class="pack-chk" value="BH"> BH</label>
+    </div>
+    <div id="pack-tier-badge" class="multi-badge" style="display:none;"></div>
+     <label>Active Country Pack Being Inspected Right Now:</label>
+    <select name="active_pack_now" id="active-pack-now" required>
+      <option value="">-- Tick planned country pack(s) above first --</option>
+    </select>
+    <!-- SECTION A: FILLING -->
+    <div id="filling-section">
+      <h3>Volume Sample Measurements (Each Bottle + Avg Must Pass)</h3>
+      <div class="info-pill" id="vol-spec-display">QA Volume Spec Range: <strong>-</strong></div>
+      <div id="sample-inputs-container"><small>Select pack size above to load sample fields.</small></div>
+      <p>Live Sample Average: <strong><span id="live-avg">-</span> mL</strong> | Bottle Status: <strong><span 
+id="bottle-check-status">-</span></strong></p>
+    </div>
+    <!-- SECTION B: PACKAGING -->
+    <div id="packaging-section" style="display:none;">
+      <h3>Secondary Packaging &amp; Visual Sample Reconciliation</h3>
+      <div class="info-pill">
+        Standard Visual Sample / Check: <strong><span id="req-visual-pcs">-</span> pcs</strong>
+        (Daily AM+PM Quota: <strong><span id="daily-visual-quota">-</span> pcs</strong>)
+      </div>
+      <label>Actual Visual Pieces Inspected This Check:</label>
+      <input type="number" name="actual_visual_pcs" id="actual_visual_pcs" min="1">
+      <div id="extra-sample-warn" class="warn-pill">
+        Note: Entered pieces exceed standard per-check sample size. Automatically flagged as <strong>Resample / 
+Investigation</strong>.
+      </div>
+      <label>Visual Defects Found:</label>
+      <input type="number" name="visual_defects" id="visual_defects" min="0" value="0">
+      <div class="chk-group">
+        <label><input type="checkbox" name="chk_clearance" value="OK"> Line clearance verified (no previous batch 
+remnants)</label>
+        <label><input type="checkbox" name="chk_country_art" value="OK"> Country pack artwork &amp; regulatory text 
+verified</label>
+        <label><input type="checkbox" name="chk_batch_print" value="OK"> Batch no. &amp; expiry date legible</label>
+        <label><input type="checkbox" name="chk_seal" value="OK"> Tamper-evident seal / carton intact</label>
+        <label><input type="checkbox" name="chk_leaflet" value="OK"> Country leaflet &amp; barcode present</label>
+      </div>
+    </div>
+    <div style="position:absolute; left:-5000px;" aria-hidden="true">
+      <input type="text" name="company_fax" tabindex="-1" value="">
+    </div>
+    <button type="submit" id="submit-btn">Submit Filling Check</button>
+  </form>
+  <div id="status-banner"></div>
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyeT0SilwEh0rPURqbd-mqOpsEcZQOlt8dN7o1Xk4msjKf0_6Kv9igHxxR_CRH-iCrP/exec";
-
-    const sampleInput = document.getElementById("sample_size");
-    const acceptedInput = document.getElementById("accepted_pcs");
-    const rejectedInput = document.getElementById("rejected_pcs");
-    const statusInput = document.getElementById("status_and_remarks");
-    const defectGroup = document.getElementById("defectGroup");
-    const defectSelect = document.getElementById("defect_category");
-
-    function updateCounts() {
-      const sample = parseInt(sampleInput.value) || 0;
-      let accepted = parseInt(acceptedInput.value) || 0;
-
-      if (accepted > sample) {
-        accepted = sample;
-        acceptedInput.value = sample;
+    const scriptURL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+    let qaSpecs = {};
+    let batchSummary = {};
+    function updateShiftBanner() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      let label = "Off-Hours / Late Watch";
+      if (mins >= 480 && mins <= 720) label = "Morning Window (08:00 - 12:00)";
+      else if (mins >= 780 && mins <= 1020) label = "Afternoon Window (13:00 - 17:00)";
+      else if (mins >= 1050 && mins <= 1170) label = "Overtime / Line Clearance Watch (17:30 - 19:30)";
+      document.getElementById('shift-display').innerHTML = `Active Window: <strong>${label}</strong>`;
+    }
+    updateShiftBanner();
+    function loadServerData() {
+      fetch(scriptURL)
+        .then(res => res.json())
+        .then(data => {
+          qaSpecs = data.specs || {};
+          batchSummary = data.batchSummary || {};
+          const skuSelect = document.getElementById('sku-select');
+          skuSelect.innerHTML = '<option value="">-- Select Pack Size --</option>';
+          Object.keys(qaSpecs).forEach(pack => {
+            const opt = document.createElement('option');
+            opt.value = pack;
+            opt.textContent = `${pack} (${qaSpecs[pack].minVol.toFixed(2)} - ${qaSpecs[pack].maxVol.toFixed(2)} mL | 
+Visual: ${qaSpecs[pack].visualPcs} pcs)`;
+            skuSelect.appendChild(opt);
+          });
+        });
+    }
+     loadServerData();
+    function setMode(mode) {
+      document.getElementById('check_mode').value = mode;
+      document.getElementById('btn-filling').classList.toggle('active', mode === 'FILLING');
+      document.getElementById('btn-packaging').classList.toggle('active', mode === 'PACKAGING');
+      document.getElementById('filling-section').style.display = mode === 'FILLING' ? 'block' : 'none';
+      document.getElementById('packaging-section').style.display = mode === 'PACKAGING' ? 'block' : 'none';
+      document.getElementById('submit-btn').textContent = mode === 'FILLING' ? 'Submit Filling Check' : 'Submit 
+Packaging Check';
+      document.querySelectorAll('.sample-box').forEach(el => el.required = (mode === 'FILLING'));
+      document.getElementById('actual_visual_pcs').required = (mode === 'PACKAGING');
+      document.getElementById('visual_defects').required = (mode === 'PACKAGING');
+    }
+    // Handle 1, 2, or 3+ Country Pack Checkboxes
+    function syncPlannedPacks() {
+      const checked = Array.from(document.querySelectorAll('.pack-chk:checked')).map(c => c.value);
+      const activeSelect = document.getElementById('active-pack-now');
+      const badge = document.getElementById('pack-tier-badge');
+      const prevVal = activeSelect.value;
+      activeSelect.innerHTML = '';
+      if (checked.length === 0) {
+        activeSelect.innerHTML = '<option value="">-- Tick planned country pack(s) above first --</option>';
+        badge.style.display = 'none';
+        return;
       }
-
-      const rejected = Math.max(0, sample - accepted);
-      rejectedInput.value = rejected;
-
-      if (rejected === 0) {
-        statusInput.value = "Pass";
-        statusInput.className = "status-pass";
-        defectGroup.style.display = "none";
-        defectSelect.required = false;
-        defectSelect.value = "";
+      if (checked.length > 1) {
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = '-- Select Which Pack You Are Sampling Now --';
+        activeSelect.appendChild(defOpt);
+      }
+      checked.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        activeSelect.appendChild(opt);
+      });
+      if (checked.length === 1) activeSelect.value = checked[0];
+      else if (checked.includes(prevVal)) activeSelect.value = prevVal;
+      badge.style.display = 'inline-block';
+      if (checked.length === 1) {
+        badge.style.background = '#e0f2fe';
+        badge.style.color = '#0369a1';
+        badge.textContent = `1-Pack Batch (${checked[0]}) — High Watch`;
       } else {
-        statusInput.value = "Fail, Resample needed.";
-        statusInput.className = "status-fail";
-        defectGroup.style.display = "block";
-        defectSelect.required = true;
+        badge.style.background = '#fee2e2';
+        badge.style.color = '#991b1b';
+        badge.textContent = `${checked.length}-Pack Batch (${checked.join(' + ')}) — MULTI-PACK PRIORITY WATCH`;
       }
     }
-
-    sampleInput.addEventListener("input", updateCounts);
-    acceptedInput.addEventListener("input", updateCounts);
-
-    // Restore saved inspector, line, and pack size on device
-    window.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("ipqc_inspector")) {
-        document.getElementById("inspector").value = localStorage.getItem("ipqc_inspector");
-      }
-      if (localStorage.getItem("ipqc_line")) {
-        document.getElementById("line_machine").value = localStorage.getItem("ipqc_line");
-      }
-      if (localStorage.getItem("ipqc_pack_size")) {
-        document.getElementById("pack_size").value = localStorage.getItem("ipqc_pack_size");
+    document.querySelectorAll('.pack-chk').forEach(chk => chk.addEventListener('change', syncPlannedPacks));
+    // Sync Batch Status on Batch Blur
+    document.getElementById('batch_no').addEventListener('blur', e => {
+      const b = e.target.value.trim().toUpperCase();
+      const note = document.getElementById('batch-sync-note');
+      if (batchSummary[b]) {
+        const info = batchSummary[b];
+        document.getElementById('sku-select').value = info.packSize;
+        document.getElementById('sku-select').dispatchEvent(new Event('change'));
+        const plannedArr = String(info.plannedPacks || '').split('+').map(s => s.trim());
+        document.querySelectorAll('.pack-chk').forEach(chk => {
+          chk.checked = plannedArr.includes(chk.value);
+        });
+        syncPlannedPacks();
+        note.style.display = 'block';
+        note.innerHTML = `<strong>Today's Batch Sync (${info.packTier}: ${info.plannedPacks}):</strong><br>` +
+          `• Packs Sampled So Far: ${info.inspectedPacks.join(', ') || 'None'}<br>` +
+          `• Routine Logs: ${info.routineWindows.join(' | ') || 'None'}`;
+      } else {
+        note.style.display = 'none';
       }
     });
-
-    document.getElementById("ipqcForm").addEventListener("submit", function(e) {
+    // Render Sample Boxes & Visual Quota on Pack Size Change
+    document.getElementById('sku-select').addEventListener('change', e => {
+          const spec = qaSpecs[e.target.value];
+      const container = document.getElementById('sample-inputs-container');
+      container.innerHTML = '';
+      document.getElementById('live-avg').textContent = '-';
+      document.getElementById('bottle-check-status').textContent = '-';
+      document.getElementById('vol-spec-display').innerHTML = spec 
+        ? `QA Volume Spec Range (Each Bottle & Avg): <strong>${spec.minVol.toFixed(2)} - ${spec.maxVol.toFixed(2)} 
+mL</strong>` 
+        : 'QA Volume Spec Range: <strong>-</strong>';
+      document.getElementById('req-visual-pcs').textContent = spec ? spec.visualPcs : '-';
+      document.getElementById('daily-visual-quota').textContent = spec ? spec.dailyQuota : '-';
+      if (spec) document.getElementById('actual_visual_pcs').value = spec.visualPcs;
+      if (!spec) return;
+      const isFilling = document.getElementById('check_mode').value === 'FILLING';
+      for (let i = 1; i <= spec.sampleSize; i++) {
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = '0.01';
+        inp.placeholder = `Bottle #${i} Volume (mL)`;
+        inp.className = 'sample-box';
+        inp.required = isFilling;
+        inp.addEventListener('input', () => {
+          const boxes = document.querySelectorAll('.sample-box');
+          let sum = 0, cnt = 0, oosCount = 0;
+          boxes.forEach(x => {
+            x.classList.remove('oos-input', 'pass-input');
+            if (x.value !== '') {
+              const val = parseFloat(x.value);
+              sum += val;
+              cnt++;
+              if (val < spec.minVol || val > spec.maxVol) {
+                x.classList.add('oos-input');
+                oosCount++;
+              } else {
+                x.classList.add('pass-input');
+              }
+            }
+          });
+          document.getElementById('live-avg').textContent = cnt > 0 ? (sum / cnt).toFixed(2) : '-';
+          const bStatus = document.getElementById('bottle-check-status');
+          if (cnt === 0) { bStatus.textContent = '-'; bStatus.style.color = '#1e293b'; }
+          else if (oosCount > 0) { bStatus.textContent = `FAIL (${oosCount} bottle OOS)`; bStatus.style.color = 
+'#dc2626'; }
+          else { bStatus.textContent = 'PASS (All in spec)'; bStatus.style.color = '#16a34a'; }
+        });
+        container.appendChild(inp);
+      }
+    });
+    document.getElementById('actual_visual_pcs').addEventListener('input', e => {
+      const spec = qaSpecs[document.getElementById('sku-select').value];
+      const warn = document.getElementById('extra-sample-warn');
+      if (spec && Number(e.target.value) > spec.visualPcs) {
+        warn.style.display = 'block';
+        document.getElementById('check_type').value = 'Resample / Investigation';
+      } else {
+        warn.style.display = 'none';
+      }
+    });
+    document.getElementById('ipqc-form').addEventListener('submit', e => {
       e.preventDefault();
-      const btn = document.getElementById("submitBtn");
-      const msg = document.getElementById("msg");
-      
-      const inspectorVal = document.getElementById("inspector").value.trim();
-      const lineVal = document.getElementById("line_machine").value;
-      const packVal = document.getElementById("pack_size").value;
-      const rejectedVal = parseInt(rejectedInput.value);
-
-      // Remember inspector, line, and pack size for faster next entry
-      localStorage.setItem("ipqc_inspector", inspectorVal);
-      localStorage.setItem("ipqc_line", lineVal);
-      localStorage.setItem("ipqc_pack_size", packVal);
-
+      const checkedPacks = Array.from(document.querySelectorAll('.pack-chk:checked')).map(c => c.value);
+      if (checkedPacks.length === 0) {
+        alert('Please tick at least 1 Country Pack planned for this batch.');
+        return;
+      }
+      const btn = document.getElementById('submit-btn');
+      const banner = document.getElementById('status-banner');
       btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      const payload = {
-        inspector: inspectorVal,
-        line_machine: lineVal,
-        product: document.getElementById("product").value,
-        pack_size: packVal,
-        batch_no: document.getElementById("batch_no").value.trim(),
-        inspection_type: document.getElementById("inspection_type").value,
-        sample_size: parseInt(sampleInput.value),
-        accepted_pcs: parseInt(acceptedInput.value),
-        rejected_pcs: rejectedVal,
-        defect_category: rejectedVal > 0 ? defectSelect.value : "None",
-        status_and_remarks: statusInput.value.trim()
-      };
-
-      fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify(payload)
-      })
-      .then(() => {
-        msg.style.color = "#15803d";
-        msg.textContent = "✓ Logged: Line " + lineVal + " (" + packVal + " - " + payload.status_and_remarks + ")";
-        
-        // Reset counts back to default 16/16 Pass while keeping Inspector/Line/Product/Pack Size
-        sampleInput.value = 16;
-        acceptedInput.value = 16;
-        document.getElementById("batch_no").value = "";
-        updateCounts();
-      })
-      .catch(() => {
-        msg.style.color = "#b91c1c";
-        msg.textContent = "Network error. Please try again.";
-      })
-      .finally(() => {
-        btn.disabled = false;
-        btn.textContent = "Submit Inspection";
-      });
+      const formData = new FormData(e.target);
+      formData.append('planned_packs_csv', checkedPacks.join(','));
+      if (document.getElementById('check_mode').value === 'FILLING') {
+        const samples = Array.from(document.querySelectorAll('.sample-box')).map(b => b.value);
+        formData.append('samples_csv', samples.join(','));
+      }
+      fetch(scriptURL, { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+          banner.style.display = 'block';
+          if (data.result === 'duplicate') {
+            banner.style.background = '#fef3c7';
+               banner.style.color = '#92400e';
+            banner.textContent = data.message;
+          } else if (data.result === 'success') {
+            const pass = data.status === 'PASS';
+            banner.style.background = pass ? '#d4edda' : '#f8d7da';
+            banner.style.color = pass ? '#155724' : '#721c24';
+            banner.textContent = `[${data.watchTier}] ${data.stage} ${data.status} (${data.window}) - ${data.detail}
+`;
+            e.target.reset();
+            syncPlannedPacks();
+            document.getElementById('sample-inputs-container').innerHTML = '';
+            document.getElementById('vol-spec-display').innerHTML = 'QA Volume Spec Range: <strong>-</strong>';
+            document.getElementById('bottle-check-status').textContent = '-';
+            document.getElementById('batch-sync-note').style.display = 'none';
+            document.getElementById('extra-sample-warn').style.display = 'none';
+            loadServerData();
+          } else {
+            banner.style.background = '#f8d7da';
+            banner.textContent = data.message || 'Submission error.';
+          }
+        })
+        .finally(() => { btn.disabled = false; });
     });
   </script>
 </body>
