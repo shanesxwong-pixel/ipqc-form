@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filling QC Check — IPQC Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-station="FILLING">
+  <div id="ipqc-app">
+    <div class="top-nav">
+      <span class="station-badge station-filling">Station 1: Filling QC</span>
+      <a href="index.html">Switch Station</a>
+    </div>
+
+    <h2 style="margin-top: 0;">Filling Line QC Inspection</h2>
+    <div class="info-pill" id="shift-display">Detecting active shift window...</div>
+
+    <form id="ipqc-form">
+      <input type="hidden" name="check_mode" id="check_mode" value="FILLING" />
+
+      <label>Check Classification</label>
+      <select name="check_type" id="check_type">
+        <option value="Routine">Routine Check (Morning / Afternoon / OT)</option>
+        <option value="Resample Investigation">Resample / Extra Investigation</option>
+      </select>
+
+      <label>Batch Number</label>
+      <input type="text" name="batch_no" id="batch_no" placeholder="e.g. B260412" required />
+      <div id="batch-sync-note" class="info-pill" style="display: none;"></div>
+
+      <label>QC Inspector Badge ID</label>
+      <input type="text" name="inspector_id" placeholder="Enter your QC ID" required />
+
+      <label>Pack Size (QA Specs)</label>
+      <select name="sku" id="sku-select" required>
+        <option value="">-- Select Pack Size --</option>
+        <option value="56mL">56mL (56.00 - 60.00 mL | 20 Samples)</option>
+        <option value="28mL">28mL (27.50 - 30.50 mL | 16 Samples)</option>
+        <option value="14mL">14mL (13.80 - 15.30 mL | 16 Samples)</option>
+        <option value="10mL">10mL (9.30 - 11.50 mL | 16 Samples)</option>
+        <option value="5mL">5mL (4.80 - 6.00 mL | 16 Samples)</option>
+        <option value="3mL">3mL (3.00 - 3.80 mL | 16 Samples)</option>
+      </select>
+
+      <label>Select ALL Country Packs Planned for This Batch (1, 2, or 3+)</label>
+      <div class="country-grid" id="planned-packs-grid">
+        <label><input type="checkbox" class="pack-chk" value="SG" /> SG</label>
+        <label><input type="checkbox" class="pack-chk" value="MY" /> MY</label>
+        <label><input type="checkbox" class="pack-chk" value="BRU" /> BRU</label>
+        <label><input type="checkbox" class="pack-chk" value="HK" /> HK</label>
+        <label><input type="checkbox" class="pack-chk" value="MC" /> MC</label>
+        <label><input type="checkbox" class="pack-chk" value="IDA" /> IDA</label>
+        <label><input type="checkbox" class="pack-chk" value="IDA2" /> IDA2</label>
+        <label><input type="checkbox" class="pack-chk" value="ME" /> ME</label>
+        <label><input type="checkbox" class="pack-chk" value="BH" /> BH</label>
+      </div>
+
+      <div id="pack-tier-badge" class="multi-badge" style="display: none;"></div>
+
+      <label>Active Country Pack Being Inspected Right Now</label>
+      <select name="active_pack_now" id="active-pack-now" required>
+        <option value="">Tick planned country pack(s) above first</option>
+      </select>
+
+      <div id="filling-section">
+        <h3>Volume Sample Measurements (<span id="sample-target-label">16</span> Bottles &mdash; Each &amp; Avg Must Pass)</h3>
+        <div class="info-pill" id="vol-spec-display">QA Volume Spec Range: <strong>Select pack size above</strong></div>
+        <div class="sample-grid" id="sample-inputs-container"></div>
+        <div class="info-pill" style="margin-top: 8px;">
+          Entered: <strong><span id="entered-count">0</span>/<span id="total-count">16</span></strong> |
+          Live Sample Average: <strong><span id="live-avg">--</span> mL</strong> |
+          Bottle Status: <strong><span id="bottle-check-status">--</span></strong>
+        </div>
+      </div>
+
+      <div style="position: absolute; left: -5000px;" aria-hidden="true">
+        <input type="text" name="company_fax" tabindex="-1" value="" />
+      </div>
+
+      <button type="submit" id="submit-btn">Submit Filling Check</button>
+    </form>
+
+    <div id="status-banner" class="status-banner"></div>
+
+    <div class="summary-box">
+      <div class="summary-header">
+        <h3 style="margin: 0;">Today's Active Batches (Tap Row to Load)</h3>
+        <button type="button" class="refresh-btn" id="refresh-summary-btn">Refresh</button>
+      </div>
+      <div id="daily-summary-container">
+        <small>Loading today's batch logs...</small>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
