@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packaging QC Check — IPQC Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-station="PACKAGING">
+  <div id="ipqc-app">
+    <div class="top-nav">
+      <span class="station-badge station-packaging">Station 2: Packaging QC</span>
+      <a href="index.html">Switch Station</a>
+    </div>
+
+    <h2 style="margin-top: 0;">Secondary Packaging QC Inspection</h2>
+    <div class="info-pill" id="shift-display">Detecting active shift window...</div>
+
+    <form id="ipqc-form">
+      <input type="hidden" name="check_mode" id="check_mode" value="PACKAGING" />
+
+      <label>Check Classification</label>
+      <select name="check_type" id="check_type">
+        <option value="Routine">Routine Check (Morning / Afternoon / OT)</option>
+        <option value="Resample Investigation">Resample / Extra Investigation</option>
+      </select>
+
+      <label>Batch Number</label>
+      <input type="text" name="batch_no" id="batch_no" placeholder="e.g. B260412" required />
+      <div id="batch-sync-note" class="info-pill" style="display: none;"></div>
+
+      <label>QC Inspector Badge ID</label>
+      <input type="text" name="inspector_id" placeholder="Enter your QC ID" required />
+
+      <label>Pack Size (QA Specs)</label>
+      <select name="sku" id="sku-select" required>
+        <option value="">-- Select Pack Size --</option>
+        <option value="56mL">56mL (Visual: 20 pcs | Quota: 40 pcs)</option>
+        <option value="28mL">28mL (Visual: 16 pcs | Quota: 32 pcs)</option>
+        <option value="14mL">14mL (Visual: 16 pcs | Quota: 32 pcs)</option>
+        <option value="10mL">10mL (Visual: 16 pcs | Quota: 32 pcs)</option>
+        <option value="5mL">5mL (Visual: 16 pcs | Quota: 32 pcs)</option>
+        <option value="3mL">3mL (Visual: 16 pcs | Quota: 32 pcs)</option>
+      </select>
+
+      <label>Select ALL Country Packs Planned for This Batch (1, 2, or 3+)</label>
+      <div class="country-grid" id="planned-packs-grid">
+        <label><input type="checkbox" class="pack-chk" value="SG" /> SG</label>
+        <label><input type="checkbox" class="pack-chk" value="MY" /> MY</label>
+        <label><input type="checkbox" class="pack-chk" value="BRU" /> BRU</label>
+        <label><input type="checkbox" class="pack-chk" value="HK" /> HK</label>
+        <label><input type="checkbox" class="pack-chk" value="MC" /> MC</label>
+        <label><input type="checkbox" class="pack-chk" value="IDA" /> IDA</label>
+        <label><input type="checkbox" class="pack-chk" value="IDA2" /> IDA2</label>
+        <label><input type="checkbox" class="pack-chk" value="ME" /> ME</label>
+        <label><input type="checkbox" class="pack-chk" value="BH" /> BH</label>
+      </div>
+
+      <div id="pack-tier-badge" class="multi-badge" style="display: none;"></div>
+
+      <label>Active Country Pack Being Inspected Right Now</label>
+      <select name="active_pack_now" id="active-pack-now" required>
+        <option value="">Tick planned country pack(s) above first</option>
+      </select>
+
+      <div id="packaging-section">
+        <h3>Secondary Packaging &amp; Visual Sample Reconciliation</h3>
+        <div class="info-pill">
+          Standard Visual Sample Check: <strong><span id="req-visual-pcs">--</span> pcs</strong> |
+          Daily AM/PM Quota: <strong><span id="daily-visual-quota">--</span> pcs</strong>
+        </div>
+
+        <label>Actual Visual Pieces Inspected This Check</label>
+        <input type="number" name="actual_visual_pcs" id="actual_visual_pcs" min="1" required />
+        <div id="extra-sample-warn" class="warn-pill">
+          Note: Entered pieces exceed standard per-check sample size. Automatically flagged as <strong>Resample Investigation</strong>.
+        </div>
+
+        <label>Visual Defects Found</label>
+        <input type="number" name="visual_defects" id="visual_defects" min="0" value="0" required />
+
+        <div class="chk-group">
+          <label><input type="checkbox" name="chk_clearance" value="OK" /> Line clearance verified (no previous batch remnants)</label>
+          <label><input type="checkbox" name="chk_country_art" value="OK" /> Country pack artwork &amp; regulatory text verified</label>
+          <label><input type="checkbox" name="chk_batch_print" value="OK" /> Batch no. &amp; expiry date legible</label>
+          <label><input type="checkbox" name="chk_seal" value="OK" /> Tamper-evident seal / carton intact</label>
+          <label><input type="checkbox" name="chk_leaflet" value="OK" /> Country leaflet &amp; barcode present</label>
+        </div>
+      </div>
+
+      <div style="position: absolute; left: -5000px;" aria-hidden="true">
+        <input type="text" name="company_fax" tabindex="-1" value="" />
+      </div>
+
+      <button type="submit" id="submit-btn">Submit Packaging Check</button>
+    </form>
+
+    <div id="status-banner" class="status-banner"></div>
+
+    <div class="summary-box">
+      <div class="summary-header">
+        <h3 style="margin: 0;">Today's Active Batches (Tap Row to Load)</h3>
+        <button type="button" class="refresh-btn" id="refresh-summary-btn">Refresh</button>
+      </div>
+      <div id="daily-summary-container">
+        <small>Loading today's batch logs...</small>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
