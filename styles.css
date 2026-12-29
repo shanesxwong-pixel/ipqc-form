@@ -1,0 +1,310 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f8fafc;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+#ipqc-app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.top-nav a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #1d4ed8;
+  padding: 6px 10px;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  background: #eff6ff;
+}
+
+.station-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.station-filling {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.station-packaging {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Landing Page Portal Cards */
+.portal-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.portal-card {
+  display: block;
+  text-decoration: none;
+  padding: 20px 14px;
+  border: 2px solid #1d4ed8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  text-align: center;
+  transition: background 0.15s;
+}
+
+.portal-card:hover {
+  background: #eff6ff;
+}
+
+.portal-card h3 {
+  margin: 0 0 6px;
+  color: #1d4ed8;
+  font-size: 1.05rem;
+}
+
+.portal-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+/* Form Controls */
+#ipqc-app label {
+  font-weight: bold;
+  font-size: 0.9rem;
+  display: block;
+  margin-top: 10px;
+}
+
+#ipqc-app input,
+#ipqc-app select,
+#ipqc-app button[type="submit"] {
+  width: 100%;
+  padding: 11px;
+  margin: 4px 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 16px; /* Prevents iOS auto-zoom on focus */
+}
+
+#ipqc-app input.oos-input {
+  border: 2px solid #dc2626;
+  background-color: #fef2f2;
+}
+
+#ipqc-app input.pass-input {
+  border: 1.5px solid #16a34a;
+  background-color: #f0fdf4;
+}
+
+#ipqc-app .sample-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+#ipqc-app .sample-grid input {
+  text-align: center;
+  padding: 10px 4px;
+  margin: 0;
+  font-size: 15px;
+}
+
+#ipqc-app .country-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 6px 0 10px;
+  background: #f8fafc;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+#ipqc-app .country-grid label {
+  font-weight: normal;
+  margin: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+#ipqc-app .country-grid input {
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+}
+
+#ipqc-app .chk-group label {
+  font-weight: normal;
+  margin: 8px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+
+#ipqc-app .chk-group input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 10px 0 0;
+  flex-shrink: 0;
+}
+
+#ipqc-app button[type="submit"] {
+  background: #0f172a;
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  margin-top: 14px;
+  padding: 14px;
+}
+
+#ipqc-app button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+#ipqc-app .info-pill {
+  background: #f1f5f9;
+  padding: 10px;
+  border-left: 4px solid #1d4ed8;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+#ipqc-app .warn-pill {
+  background: #fef3c7;
+  padding: 10px;
+  border-left: 4px solid #d97706;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  color: #92400e;
+  display: none;
+}
+
+#ipqc-app .multi-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+#ipqc-app .status-banner {
+  display: none;
+  padding: 14px;
+  margin-top: 12px;
+  font-weight: bold;
+  border-radius: 6px;
+}
+
+#ipqc-app .summary-box {
+  margin-top: 24px;
+  border-top: 2px solid #cbd5e1;
+  padding-top: 14px;
+}
+
+#ipqc-app .summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#ipqc-app .refresh-btn {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  background: #e2e8f0;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  cursor: pointer;
+  width: auto;
+  margin: 0;
+  color: #0f172a;
+  font-weight: bold;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#ipqc-app table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+#ipqc-app th,
+#ipqc-app td {
+  border: 1px solid #cbd5e1;
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+#ipqc-app th {
+  background: #f1f5f9;
+  font-weight: bold;
+}
+
+#ipqc-app tr.batch-row {
+  cursor: pointer;
+}
+
+#ipqc-app tr.batch-row:hover {
+  background: #f8fafc;
+}
+
+/* Mobile Breakpoint */
+@media (max-width: 480px) {
+  #ipqc-app {
+    padding: 12px;
+  }
+
+  .portal-cards {
+    grid-template-columns: 1fr;
+  }
+
+  #ipqc-app .sample-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #ipqc-app .country-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
